@@ -8,7 +8,8 @@ public static class RepositorioFormatos
         "Sudamérica",
         "Oceania",
         "Norte y Centroamérica",
-        "África"
+        "África",
+        "Asia"
     };
     
     public static List<FaseTorneo> ObtenerFormatoCONMEBOL()
@@ -111,6 +112,58 @@ public static class RepositorioFormatos
         };
     }
 
+    public static List<FaseTorneo> ObtenerFormatoAFC()
+    {
+        return new List<FaseTorneo>
+        {
+            new FaseTorneo
+            {
+                Nombre = "Ronda 1 — Play-in",
+                Tipo = TipoFormato.Eliminacion,
+                SorteoAleatorio = true,
+                RondaUnica = true,
+                LlavesIdaYVuelta = true,
+                EquiposParticipantesIniciales = 20,   // Las 20 peor rankeadas
+                ClasificanASiguienteFase = -1         // Todos los ganadores avanzan
+            },
+            new FaseTorneo
+            {
+                Nombre = "Ronda 2 — Fase de Grupos",
+                Tipo = TipoFormato.Grupos,
+                EquiposPorGrupo = 4,     // 9 grupos
+                IdaYVuelta = true,
+                ClasificanASiguienteFase = -1   // 1° y 2° de cada grupo avanzan
+            },
+            new FaseTorneo
+            {
+                Nombre = "Ronda 3 — Fase de Grupos",
+                Tipo = TipoFormato.Grupos,
+                EquiposPorGrupo = 6,     // 3 grupos
+                IdaYVuelta = true,
+                ClasificanPorGrupo = 2,      // 1° y 2° directo al Mundial (verde)
+                RepechajePorGrupo = 2        // 3° y 4° avanzan a Ronda 4 (azul)
+            },
+            new FaseTorneo
+            {
+                Nombre = "Ronda 4 — Fase de Grupos",
+                Tipo = TipoFormato.Grupos,
+                EquiposPorGrupo = 3,     // 2 grupos
+                IdaYVuelta = false,      // Una sola vuelta
+                ClasificanPorGrupo = 1,      // 1° directo al Mundial (verde)
+                RepechajePorGrupo = 1        // 2° avanza a Ronda 5 (azul)
+            },
+            new FaseTorneo
+            {
+                Nombre = "Ronda 5 — Repechaje Asiático",
+                Tipo = TipoFormato.Eliminacion,
+                SorteoAleatorio = false,   
+                RondaUnica = true,
+                LlavesIdaYVuelta = true,
+                GanadorEsRepechaje = true   // El ganador va a Repesca, no al Mundial
+            }
+        };
+    }
+
     public static List<FaseTorneo> ObtenerFormatoPorRegion(string region)
     {
         return region switch
@@ -119,6 +172,7 @@ public static class RepositorioFormatos
             "Oceania" => ObtenerFormatoOFC(),
             "Norte y Centroamérica" => ObtenerFormatoCONCACAF(),
             "África" => ObtenerFormatoCAF(),
+            "Asia" => ObtenerFormatoAFC(),
             _ => new List<FaseTorneo>()
         };
     }

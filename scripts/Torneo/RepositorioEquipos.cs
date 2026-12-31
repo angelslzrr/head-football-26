@@ -20,6 +20,7 @@ public static class RepositorioEquipos
             "Oceania" => ObtenerEquiposOFC(),
             "Norte y Centroamérica" => ObtenerEquiposConcacaf(),
             "África" => ObtenerEquiposCAF(),
+            "Asia" => ObtenerEquiposAFC(),
             _ => new List<TeamData>()
         };
     }
@@ -167,6 +168,61 @@ public static class RepositorioEquipos
         return ConstruirEquipos("África", "caf", definiciones);
     }
 
+    public static List<TeamData> ObtenerEquiposAFC()
+    {
+        var definiciones = new List<DefinicionEquipo>
+        {
+            new() { Nombre = "Japón", FifaCode = "JPN", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Japon.png", ArchivoBandera = "bandera_Japon.png" },
+            new() { Nombre = "Irán", FifaCode = "IRN", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Iran.png", ArchivoBandera = "bandera_Iran.png" },
+            new() { Nombre = "Corea del Sur", FifaCode = "KOR", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_CoreaDelSur.png", ArchivoBandera = "bandera_CoreaDelSur.png" },
+            new() { Nombre = "Australia", FifaCode = "AUS", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Australia.png", ArchivoBandera = "bandera_Australia.png" },
+            new() { Nombre = "Uzbekistán", FifaCode = "UZB", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Uzbekistan.png", ArchivoBandera = "bandera_Uzbekistan.png" },
+            new() { Nombre = "Qatar", FifaCode = "QAT", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Qatar.png", ArchivoBandera = "bandera_Qatar.png" },
+            new() { Nombre = "Irak", FifaCode = "IRQ", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Irak.png", ArchivoBandera = "bandera_Irak.png" },
+            new() { Nombre = "Arabia Saudita", FifaCode = "KSA", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_ArabiaSaudita.png", ArchivoBandera = "bandera_ArabiaSaudita.png" },
+            new() { Nombre = "Jordania", FifaCode = "JOR", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Jordania.png", ArchivoBandera = "bandera_Jordania.png" },
+            new() { Nombre = "Emiratos Árabes Unidos", FifaCode = "UAE", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_EmiratosArabesUnidos.png", ArchivoBandera = "bandera_EmiratosArabesUnidos.png" },
+            new() { Nombre = "Omán", FifaCode = "OMA", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Oman.png", ArchivoBandera = "bandera_Oman.png" },
+            new() { Nombre = "Siria", FifaCode = "SYR", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Siria.png", ArchivoBandera = "bandera_Siria.png" },
+            new() { Nombre = "RP China", FifaCode = "CHN", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_RpChina.png", ArchivoBandera = "bandera_RpChina.png" },
+            new() { Nombre = "Bahréin", FifaCode = "BHR", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Bahrein.png", ArchivoBandera = "bandera_Bahrein.png" },
+            new() { Nombre = "Tailandia", FifaCode = "THA", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Tailandia.png", ArchivoBandera = "bandera_Tailandia.png" },
+            new() { Nombre = "Palestina", FifaCode = "PLE", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Palestina.png", ArchivoBandera = "bandera_Palestina.png" },
+            new() { Nombre = "Vietnam", FifaCode = "VIE", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Vietnam.png", ArchivoBandera = "bandera_Vietnam.png" },
+            new() { Nombre = "Tayikistán", FifaCode = "TJK", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Tayikistan.png", ArchivoBandera = "bandera_Tayikistan.png" },
+            new() { Nombre = "Kirguistán", FifaCode = "KGZ", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Kirguistan.png", ArchivoBandera = "bandera_Kirguistan.png" },
+            new() { Nombre = "Líbano", FifaCode = "LBN", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Libano.png", ArchivoBandera = "bandera_Libano.png" },
+            new() { Nombre = "Indonesia", FifaCode = "IDN", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Indonesia.png", ArchivoBandera = "bandera_Indonesia.png" },
+            new() { Nombre = "Corea del Norte", FifaCode = "PRK", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_CoreaDelNorte.png", ArchivoBandera = "bandera_CoreaDelNorte.png" },
+            new() { Nombre = "Kuwait", FifaCode = "KUW", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Kuwait.png", ArchivoBandera = "bandera_Kuwait.png" },
+            new() { Nombre = "Filipinas", FifaCode = "PHI", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Filipinas.png", ArchivoBandera = "bandera_Filipinas.png" },
+            new() { Nombre = "Malasia", FifaCode = "MAS", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Malasia.png", ArchivoBandera = "bandera_Malasia.png" },
+            new() { Nombre = "India", FifaCode = "IND", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_India.png", ArchivoBandera = "bandera_India.png" },
+            new() { Nombre = "Turkmenistán", FifaCode = "TKM", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Turkmenistan.png", ArchivoBandera = "bandera_Turkmenistan.png" },
+            new() { Nombre = "Yemen", FifaCode = "YEM", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Yemen.png", ArchivoBandera = "bandera_Yemen.png" },
+            new() { Nombre = "Singapur", FifaCode = "SGP", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Singapur.png", ArchivoBandera = "bandera_Singapur.png" },
+            new() { Nombre = "Hong Kong", FifaCode = "HKG", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_HongKong.png", ArchivoBandera = "bandera_HongKong.png" },
+            new() { Nombre = "Myanmar", FifaCode = "MYA", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Myanmar.png", ArchivoBandera = "bandera_Myanmar.png" },
+            new() { Nombre = "Afganistán", FifaCode = "AFG", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Afganistan.png", ArchivoBandera = "bandera_Afganistan.png" },
+            new() { Nombre = "Maldivas", FifaCode = "MDV", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Maldivas.png", ArchivoBandera = "bandera_Maldivas.png" },
+            new() { Nombre = "China Taipéi", FifaCode = "TPE", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_ChinaTaipei.png", ArchivoBandera = "bandera_ChinaTaipei.png" },
+            new() { Nombre = "Camboya", FifaCode = "CAM", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Camboya.png", ArchivoBandera = "bandera_Camboya.png" },
+            new() { Nombre = "Nepal", FifaCode = "NEP", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Nepal.png", ArchivoBandera = "bandera_Nepal.png" },
+            new() { Nombre = "Bangladesh", FifaCode = "BAN", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Bangladesh.png", ArchivoBandera = "bandera_Bangladesh.png" },
+            new() { Nombre = "Laos", FifaCode = "LAO", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Laos.png", ArchivoBandera = "bandera_Laos.png" },
+            new() { Nombre = "Sri Lanka", FifaCode = "SRI", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_SriLanka.png", ArchivoBandera = "bandera_SriLanka.png" },
+            new() { Nombre = "Mongolia", FifaCode = "MNG", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Mongolia.png", ArchivoBandera = "bandera_Mongolia.png" },
+            new() { Nombre = "Bután", FifaCode = "BHU", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Butan.png", ArchivoBandera = "bandera_Butan.png" },
+            new() { Nombre = "Macao", FifaCode = "MAC", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Macao.png", ArchivoBandera = "bandera_Macao.png" },
+            new() { Nombre = "Brunéi Darusalam", FifaCode = "BRU", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Brunei.png", ArchivoBandera = "bandera_Brunei.png" },
+            new() { Nombre = "Pakistán", FifaCode = "PAK", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Pakistan.png", ArchivoBandera = "bandera_Pakistan.png" },
+            new() { Nombre = "Timor Oriental", FifaCode = "TLS", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_TimorOriental.png", ArchivoBandera = "bandera_TimorOriental.png" },
+            new() { Nombre = "Guam", FifaCode = "GUM", ArchivoCabeza = "cabezon_generico.png", ArchivoCamiseta = "camiseta_Guam.png", ArchivoBandera = "bandera_Guam.png" },
+        };
+
+        return ConstruirEquipos("Asia", "afc", definiciones);
+    }
+
     private static List<TeamData> ConstruirEquipos(string region, string carpetaAssets, List<DefinicionEquipo> definiciones)
     {
         var equipos = new List<TeamData>();
@@ -229,6 +285,7 @@ public static class RepositorioEquipos
         todosLosEquipos.AddRange(ObtenerEquiposOFC());
         todosLosEquipos.AddRange(ObtenerEquiposConcacaf());
         todosLosEquipos.AddRange(ObtenerEquiposCAF());
+        todosLosEquipos.AddRange(ObtenerEquiposAFC());
 
         return todosLosEquipos.Find(e => e.TeamName == nombreEquipo);
     }

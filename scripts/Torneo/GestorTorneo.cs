@@ -119,6 +119,17 @@ public static class GestorTorneo
 
             GD.Print($"🌍 {directos.Count} equipos clasificaron DIRECTO al Mundial: {string.Join(", ", directos)}");
         }
+        else if (faseActual.RepechajePorGrupo > 0 && faseActual.Tipo == TipoFormato.Grupos)
+        {
+            // LA MAGIA PARA ASIA: reparto interno a cada grupo.
+            var generadorGrupos = (GeneradorGrupos)generadorActual;
+            (List<string> directos, List<string> repechaje) = generadorGrupos.ObtenerClasificadosPorGrupo(faseActual);
+
+            estado.ClasificadosDirectoAlMundial.AddRange(directos);
+            clasificados = repechaje;
+
+            GD.Print($"🌏 {directos.Count} equipos clasificaron DIRECTO al Mundial: {string.Join(", ", directos)}");
+        }
         else
         {
             clasificados = generadorActual.ObtenerClasificados(faseActual);
@@ -134,7 +145,7 @@ public static class GestorTorneo
         if (siguienteIndice >= estado.Fases.Count)
         {
             // ¡Magia para que TODAS las confederaciones tengan su estrellita!
-            if (!faseActual.DivideClasificados)
+            if (!faseActual.DivideClasificados && faseActual.RepechajePorGrupo == 0)
             {
                 if (faseActual.Tipo == TipoFormato.RoundRobin || faseActual.Tipo == TipoFormato.Grupos)
                 {

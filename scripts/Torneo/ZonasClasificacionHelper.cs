@@ -42,7 +42,7 @@ public static class ZonasClasificacionHelper
     {
         if (fase.DivideClasificados)
         {
-            // Caso CAF: Líderes van directos, "mejores segundos" cruzados van a repechaje.
+            // Caso CAF: comparación cruzada entre grupos
             var generador = new GeneradorGrupos();
             (List<string> lideres, List<string> mejoresSegundos) =
                 generador.ObtenerClasificadosConRepechaje(fase, fase.CantidadClasificadosExtra);
@@ -50,9 +50,18 @@ public static class ZonasClasificacionHelper
             foreach (string equipo in lideres) directos.Add(equipo);
             foreach (string equipo in mejoresSegundos) repechaje.Add(equipo);
         }
+        else if (fase.RepechajePorGrupo > 0)
+        {
+            // NUEVO Caso Asia: reparto interno, sin comparar entre grupos.
+            var generador = new GeneradorGrupos();
+            (List<string> directosCalc, List<string> repechajeCalc) = generador.ObtenerClasificadosPorGrupo(fase);
+
+            foreach (string equipo in directosCalc) directos.Add(equipo);
+            foreach (string equipo in repechajeCalc) repechaje.Add(equipo);
+        }
         else
         {
-            // Caso simple (CONCACAF, OFC): Los primeros 'N' de CADA grupo son directos.
+            // Caso simple (CONCACAF, OFC)
             foreach (GrupoTorneo grupo in fase.Grupos)
             {
                 List<string> tablaOrdenada = EstadisticasHelper.OrdenarTabla(grupo.TablaPosiciones);

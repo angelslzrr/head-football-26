@@ -21,6 +21,10 @@ public partial class SelectionMenuController : Control
     private Dictionary<string, List<TeamData>> _cacheEquiposPorRegion = new();
     private TeamData _equipoSeleccionado;
     private string _regionActual;
+    private Dictionary<string, Button> _botonesRegion = new();
+    private Button _botonRegionSeleccionada;
+    private Button _botonEquipoSeleccionado;
+    private static readonly Color ColorTextoDorado = new Color(0.9f, 0.78f, 0.15f, 1f);
 
     public override void _Ready()
     {
@@ -57,13 +61,31 @@ public partial class SelectionMenuController : Control
         Button boton = GetNodeOrNull<Button>($"Layout/ContenidoPrincipal/PanelIzquierdo/{nombreNodoBoton}");
         if (boton != null)
         {
+            _botonesRegion[region] = boton;
             boton.Pressed += () => MostrarRegion(region);
+        }
+    }
+
+    private void ActualizarBotonRegionSeleccionado(string region)
+    {
+        // "Despintamos" la confederación anterior
+        if (_botonRegionSeleccionada != null)
+            _botonRegionSeleccionada.RemoveThemeColorOverride("font_color");
+
+        // Pintamos la nueva
+        if (_botonesRegion.TryGetValue(region, out Button boton))
+        {
+            boton.AddThemeColorOverride("font_color", ColorTextoDorado);
+            _botonRegionSeleccionada = boton;
         }
     }
 
     private void MostrarRegion(string region)
     {
         _regionActual = region;
+        
+        ActualizarBotonRegionSeleccionado(region);
+        _botonEquipoSeleccionado = null; // Limpiamos el equipo si cambiamos de continente
 
         if (!_cacheEquiposPorRegion.TryGetValue(region, out List<TeamData> equipos))
         {
@@ -135,7 +157,7 @@ public partial class SelectionMenuController : Control
                 tween.TweenProperty(carta, "scale", Vector2.One, 0.1f).SetTrans(Tween.TransitionType.Sine);
             };
 
-            carta.Pressed += () => SeleccionarEquipo(equipo);
+            carta.Pressed += () => SeleccionarEquipo(equipo, carta);
             _gridEquipos.AddChild(carta);
         }
 
@@ -150,6 +172,7 @@ public partial class SelectionMenuController : Control
             "Sudamérica" => "res://img/mapas/mapaConmebol.png",
             "Oceania" => "res://img/mapas/mapaOfc.png",
             "Norte y Centroamérica" => "res://img/mapas/mapaConcacaf.png",
+            "África" => "res://img/mapas/mapaCaf.png",
             _ => null
         };
 
@@ -169,7 +192,7 @@ public partial class SelectionMenuController : Control
         _btnComenzar.Disabled = true;
     }
 
-    private void SeleccionarEquipo(TeamData equipo)
+    private void SeleccionarEquipo(TeamData equipo, Button boton)
     {
         _equipoSeleccionado = equipo;
 
@@ -181,6 +204,31 @@ public partial class SelectionMenuController : Control
         _previewCamiseta.Texture = equipo.CamisetaTexture;
 
         _btnComenzar.Disabled = false;
+
+        ActualizarBotonEquipoSeleccionado(boton);
+    }
+
+    private void ActualizarBotonEquipoSeleccionado(Button nuevoBoton)
+    {
+        if (_botonEquipoSeleccionado != null && GodotObject.IsInstanceValid(_botonEquipoSeleccionado))
+            _botonEquipoSeleccionado.RemoveThemeStyleboxOverride("normal");
+
+        var estiloSeleccionado = new StyleBoxFlat
+        {
+            BgColor = new Color(0.87f, 0.73f, 0f, 0.25f),
+            BorderColor = ColorTextoDorado,
+            BorderWidthLeft = 3,
+            BorderWidthRight = 3,
+            BorderWidthTop = 3,
+            BorderWidthBottom = 3,
+            CornerRadiusTopLeft = 8,
+            CornerRadiusTopRight = 8,
+            CornerRadiusBottomLeft = 8,
+            CornerRadiusBottomRight = 8
+        };
+
+        nuevoBoton.AddThemeStyleboxOverride("normal", estiloSeleccionado);
+        _botonEquipoSeleccionado = nuevoBoton;
     }
 
     private void DibujarEstrellas(float calificacion)

@@ -26,6 +26,9 @@ public partial class FutbolistaIA : Futbolista
 
     [Export] public float ProbabilidadFalloEquipoFuerte = 0.02f;
     [Export] public float ProbabilidadFalloEquipoDebil = 0.35f;
+    [Export] public float DuracionCompromisoPatada = 0.2f; 
+    
+    private float _bloqueoPatadaRestante = 0f;
 
     private const float PosicionArcoPropio = 70f;
 
@@ -52,6 +55,14 @@ public partial class FutbolistaIA : Futbolista
         _timerReaccion.Autostart = true;
         _timerReaccion.Timeout += DecidirComportamiento;
         AddChild(_timerReaccion);
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        base._PhysicsProcess(delta);
+
+        if (_bloqueoPatadaRestante > 0f)
+            _bloqueoPatadaRestante -= (float)delta;
     }
 
     public void AplicarDificultad(float starRating)
@@ -142,7 +153,7 @@ public partial class FutbolistaIA : Futbolista
 
             if (estadoDeseado != EstadoIA.Saltar)
             {
-                if (distanciaX < DistanciaPatada && pelotaAdelante && pelotaBaja)
+                if (distanciaX < ObtenerAlcancePatadaEfectivo() && pelotaAdelante && pelotaBaja)
                 {
                     estadoDeseado = EstadoIA.Patear;
                 }
@@ -207,9 +218,17 @@ public partial class FutbolistaIA : Futbolista
 
     private void AplicarDecision(float direccionDeseada, EstadoIA estadoDeseado)
     {
+        bool solicitaPatada = estadoDeseado == EstadoIA.Patear;
+
+        if (_bloqueoPatadaRestante > 0f)
+        {
+            _direccionDecidida = direccionDeseada; 
+            _patearDecidido = true;                
+            return;
+        }
+
         bool decisionDeSalto = estadoDeseado == EstadoIA.Saltar;
 
-        // Inyección de "Error humano": Omite decisiones tácticas acertadas en base a RNG escalado.
         if (decisionDeSalto)
         {
             float probabilidadFallo = Mathf.Lerp(ProbabilidadFalloEquipoDebil, ProbabilidadFalloEquipoFuerte, NormalizarEstrellas());
@@ -222,7 +241,15 @@ public partial class FutbolistaIA : Futbolista
         _direccionDecidida = direccionDeseada;
         _estadoActual = estadoDeseado;
         _saltarDecidido = decisionDeSalto;
-        _patearDecidido = estadoDeseado == EstadoIA.Patear;
+        _patearDecidido = solicitaPatada;
+
+        if (solicitaPatada)
+            _bloqueoPatadaRestante = DuracionCompromisoPatada;
+    }
+
+    private float ObtenerAlcancePatadaEfectivo()
+    {
+        return Mathf.Lerp(DistanciaPatada * 0.75f, DistanciaPatada * 1.25f, NormalizarEstrellas());
     }
 
     // === MÉTODOS SOBRESCRITOS (INYECCIÓN DE IA A BASE CLASE) ===

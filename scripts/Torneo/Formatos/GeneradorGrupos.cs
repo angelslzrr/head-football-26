@@ -101,4 +101,20 @@ public class GeneradorGrupos : IGeneradorFormato
 
         return (campeones, mejoresSegundos);
     }
+
+    public (List<string> Directos, List<string> Repechaje) ObtenerClasificadosPorGrupo(FaseTorneo fase)
+    {
+        var directos = new List<string>();
+        var repechaje = new List<string>();
+
+        foreach (GrupoTorneo grupo in fase.Grupos)
+        {
+            List<string> tablaOrdenada = EstadisticasHelper.OrdenarTabla(grupo.TablaPosiciones);
+
+            directos.AddRange(tablaOrdenada.Take(fase.ClasificanPorGrupo));
+            repechaje.AddRange(tablaOrdenada.Skip(fase.ClasificanPorGrupo).Take(fase.RepechajePorGrupo));
+        }
+
+        return (directos, repechaje);
+    }
 }

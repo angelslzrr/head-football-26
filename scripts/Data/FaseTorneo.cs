@@ -40,6 +40,9 @@ public class FaseTorneo
     // Cuántos de los clasificados avanzan (-1 = todos)
     public int ClasificanASiguienteFase { get; set; } = -1;
 
+    // Solo aplica a fases tipo Grupos donde el reparto es INTERNO a cada grupo (ej: Asia Ronda 3).
+    public int RepechajePorGrupo { get; set; } = 0;
+
     // --- Estado: RoundRobin ---
     public int JornadaActual { get; set; } = 1;
     public List<PartidoFixture> Calendario { get; set; } = new();

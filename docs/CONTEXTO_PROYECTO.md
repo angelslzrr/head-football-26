@@ -107,7 +107,7 @@ flowchart LR
   - **Izquierda (`Rival` IA):** `X = 334`, `DireccionJugador = 1`, marcador **`GolesEquipo1`**, nodos `NombreEquipo1` / `Bandera1`, espejado con `rotation = π` y `scale = (1.8, -1.8)`.
   - Al volver de un partido, `Hud.cs` llama `PuenteTorneo.GuardarResultado(GolesEquipo2, GolesEquipo1)` (orden: goles jugador, goles rival).
 - **Claves exactas de región (sensibles a tildes/mayúsculas):**
-  - `"Sudamérica"`, `"Oceania"` (**sin tilde**), `"Norte y Centroamérica"`, `"África"`, `"Asia"` (pendiente `"Europa"`).
+  - `"Sudamérica"`, `"Oceanía"` (**con tilde** en GDScript; los guardados JSON v3 heredados de C# con `"Oceania"` se normalizan automáticamente al cargar en `TournamentState.from_dict()` y `EliminatoriaRegion.from_dict()`), `"Norte y Centroamérica"`, `"África"`, `"Asia"` (pendiente `"Europa"`).
 - **Nomenclatura y dimensiones estándar de assets en `img/`:**
   - Banderas: `img/banderas/<conf>/bandera_<PaisPascalCaseSinTildes>.png` (`100×67 px`).
   - Cabezones: `img/cabezones/<conf>/cabezon_<Apellido>_<FifaCodeCapitalizado>.png` (`241×250 px`).

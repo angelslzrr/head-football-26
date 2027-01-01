@@ -25,7 +25,8 @@ func to_dict() -> Dictionary:
 static func from_dict(data: Dictionary) -> EliminatoriaRegion:
 	var elim := EliminatoriaRegion.new()
 	var region_raw: Variant = data.get("Region", "")
-	elim.region = str(region_raw) if region_raw != null else ""
+	var region_str: String = str(region_raw) if region_raw != null else ""
+	elim.region = "Oceanía" if region_str == "Oceania" else region_str
 
 	var fases_raw: Variant = data.get("Fases", [])
 	if fases_raw is Array:

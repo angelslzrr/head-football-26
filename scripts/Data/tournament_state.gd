@@ -66,8 +66,9 @@ static func from_dict(data: Dictionary) -> TournamentState:
 	var mundo_sim_raw: Variant = data.get("MundoSimulado", false)
 	var clasif_jug_raw: Variant = data.get("JugadorClasificoDirecto", false)
 
+	var region_str: String = str(region_raw) if region_raw != null else ""
 	estado.nombre_equipo_jugador = str(nombre_raw) if nombre_raw != null else ""
-	estado.region = str(region_raw) if region_raw != null else ""
+	estado.region = "Oceanía" if region_str == "Oceania" else region_str
 	estado.fecha_guardado = str(fecha_raw) if fecha_raw != null else ""
 	estado.version_guardado = int(version_raw) if (version_raw is int or version_raw is float) else 2
 	estado.fase_actual_indice = int(indice_raw) if (indice_raw is int or indice_raw is float) else 0

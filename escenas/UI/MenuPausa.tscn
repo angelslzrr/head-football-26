@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cyp3lg461clb3"]
 
-[ext_resource type="Script" uid="uid://c712dmoe7j1v4" path="res://scripts/UI/MenuPausaController.cs" id="1_608wo"]
+[ext_resource type="Script" path="res://scripts/UI/menu_pausa_controller.gd" id="1_608wo"]
 
 [node name="MenuPausa" type="CanvasLayer" unique_id=463072860]
 process_mode = 3

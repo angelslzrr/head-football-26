@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cpojvktw5f1f6"]
 
-[ext_resource type="Script" uid="uid://cynw161r7qnnf" path="res://scripts/Cancha/Cancha.cs" id="1_ilx2b"]
-[ext_resource type="Script" uid="uid://40i6dcq2ekpf" path="res://scripts/Cancha/Pelota.cs" id="1_yokxi"]
+[ext_resource type="Script" path="res://scripts/Cancha/cancha.gd" id="1_ilx2b"]
+[ext_resource type="Script" path="res://scripts/Cancha/pelota.gd" id="1_yokxi"]
 [ext_resource type="Texture2D" uid="uid://cu5h6rwxqiefi" path="res://img/fondo_cancha.png" id="2_dvrj7"]
 [ext_resource type="Texture2D" uid="uid://doip45b3rhyhu" path="res://img/trionda_pelota.png" id="2_yokxi"]
 [ext_resource type="AudioStream" uid="uid://bkur7iahd0bcv" path="res://audios/audioRebotePelota.wav" id="3_5c533"]
@@ -11,11 +11,11 @@
 [ext_resource type="Texture2D" uid="uid://cymxwi5dp1qi3" path="res://img/porterias/PorteriaDerecha.png" id="7_8omlu"]
 [ext_resource type="Texture2D" uid="uid://bk1lx8y7k23w" path="res://img/camisetas/conmebol/camiseta_Argentina.png" id="7_dvrj7"]
 [ext_resource type="Texture2D" uid="uid://deyliggv2jdoy" path="res://img/chimpunes/chimpun2.png" id="8_00amt"]
-[ext_resource type="Script" uid="uid://rwlvth0x2u7l" path="res://scripts/Cancha/Hud.cs" id="8_8omlu"]
+[ext_resource type="Script" path="res://scripts/Cancha/hud.gd" id="8_8omlu"]
 [ext_resource type="FontFile" uid="uid://bh1bpfcka4ewu" path="res://fonts/Roboto-Black.ttf" id="10_ua78f"]
 [ext_resource type="Texture2D" uid="uid://capsjf5pwjcea" path="res://img/banderas/conmebol/bandera_Peru.png" id="11_rb1qc"]
 [ext_resource type="Texture2D" uid="uid://dooiiailkjclg" path="res://img/banderas/conmebol/bandera_Argentina.png" id="12_d5jh7"]
-[ext_resource type="Script" uid="uid://sfm7ipwvukye" path="res://scripts/Cancha/FutbolistaIA.cs" id="13_0ue7f"]
+[ext_resource type="Script" path="res://scripts/Cancha/futbolista_ia.gd" id="13_0ue7f"]
 [ext_resource type="Texture2D" uid="uid://bki54b2lt718d" path="res://img/cabezones/conmebol/cabezon_Guerrero_Per.png" id="14_qihi3"]
 [ext_resource type="Texture2D" uid="uid://c78ktic0cglvb" path="res://img/camisetas/conmebol/camiseta_Peru.png" id="15_jwhsl"]
 [ext_resource type="Texture2D" uid="uid://5kgwiqjatn07" path="res://img/chimpunes/chimpun3.png" id="16_8xsb8"]
@@ -79,11 +79,11 @@ font_size = 45
 font_size = 45
 font_color = Color(0, 0, 0, 1)
 
-[node name="Cancha" type="Node2D" unique_id=1794694867 node_paths=PackedStringArray("Pelota", "Jugador1", "Rival")]
+[node name="Cancha" type="Node2D" unique_id=1794694867 node_paths=PackedStringArray("pelota", "jugador_1", "rival")]
 script = ExtResource("1_ilx2b")
-Pelota = NodePath("Pelota")
-Jugador1 = NodePath("Futbolista")
-Rival = NodePath("Rival")
+pelota = NodePath("Pelota")
+jugador_1 = NodePath("Futbolista")
+rival = NodePath("Rival")
 
 [node name="fondoCancha" type="TextureRect" parent="." unique_id=1064063349]
 anchors_preset = 8
@@ -146,32 +146,32 @@ volume_db = -25.0
 [node name="Futbolista" parent="." unique_id=496234523 instance=ExtResource("4_uocfg")]
 position = Vector2(946, 631.9)
 scale = Vector2(1.8, 1.8)
-TexturaCabeza = ExtResource("6_8xsb8")
-TexturaCamiseta = ExtResource("7_dvrj7")
-TexturaChimpun = ExtResource("8_00amt")
+textura_cabeza = ExtResource("6_8xsb8")
+textura_camiseta = ExtResource("7_dvrj7")
+textura_chimpun = ExtResource("8_00amt")
 
 [node name="Rival" parent="." unique_id=195624899 instance=ExtResource("4_uocfg")]
 position = Vector2(334, 631.9)
 rotation = 3.1415927
 scale = Vector2(1.8, -1.8)
 script = ExtResource("13_0ue7f")
-DistanciaPatada = 60.0
-DistanciaSaltoX = 120.0
-UmbralSaltoY = 10.0
-ZonaMuertaX = 15.0
-LimiteAvanceSuelo = 1000.0
-NivelSueloPelota = 685.0
-AlturaAireMinima = 40.0
-ReaccionEquipoFuerte = 0.03
-ReaccionEquipoDebil = 0.35
-ErrorPrediccionEquipoFuerte = 0.0
-ErrorPrediccionEquipoDebil = 70.0
-ProbabilidadFalloEquipoFuerte = 0.02
-ProbabilidadFalloEquipoDebil = 0.35
-DireccionJugador = 1.0
-TexturaCabeza = ExtResource("14_qihi3")
-TexturaCamiseta = ExtResource("15_jwhsl")
-TexturaChimpun = ExtResource("16_8xsb8")
+distancia_patada = 60.0
+distancia_salto_x = 120.0
+umbral_salto_y = 10.0
+zona_muerta_x = 15.0
+limite_avance_suelo = 1000.0
+nivel_suelo_pelota = 685.0
+altura_aire_minima = 40.0
+reaccion_equipo_fuerte = 0.03
+reaccion_equipo_debil = 0.35
+error_prediccion_equipo_fuerte = 0.0
+error_prediccion_equipo_debil = 70.0
+probabilidad_fallo_equipo_fuerte = 0.02
+probabilidad_fallo_equipo_debil = 0.35
+direccion_jugador = 1.0
+textura_cabeza = ExtResource("14_qihi3")
+textura_camiseta = ExtResource("15_jwhsl")
+textura_chimpun = ExtResource("16_8xsb8")
 
 [node name="PorteriaIzquierda" type="Area2D" parent="." unique_id=871135965]
 linear_damp_space_override = 1
@@ -313,6 +313,7 @@ offset_right = 665.395
 offset_bottom = 57.0
 texture = ExtResource("12_d5jh7")
 expand_mode = 1
+stretch_mode = 5
 
 [node name="TimerPartido" type="Timer" parent="HUD" unique_id=975613622]
 autostart = true
@@ -349,6 +350,6 @@ autoplay = true
 [node name="MenuPausa" parent="." unique_id=463072860 instance=ExtResource("26_le4dt")]
 visible = false
 
-[connection signal="body_entered" from="Pelota" to="Pelota" method="_OnBodyEntered"]
-[connection signal="body_entered" from="PorteriaIzquierda" to="." method="OnPorteriaIzquierdaBodyEntered"]
-[connection signal="body_entered" from="PorteriaDerecha" to="." method="OnPorteriaDerechaBodyEntered"]
+[connection signal="body_entered" from="Pelota" to="Pelota" method="_on_body_entered"]
+[connection signal="body_entered" from="PorteriaIzquierda" to="." method="_on_porteria_izquierda_body_entered"]
+[connection signal="body_entered" from="PorteriaDerecha" to="." method="_on_porteria_derecha_body_entered"]

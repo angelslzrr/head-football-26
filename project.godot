@@ -12,19 +12,20 @@ config_version=5
 
 config/name="HeadFootball"
 run/main_scene="uid://dl6ff3vlpw7vv"
-config/features=PackedStringArray("4.6", "C#", "GL Compatibility")
+config/features=PackedStringArray("4.6", "GL Compatibility")
 
 [autoload]
 
-GameManager="*uid://dbvj61lyojtlf"
-GestorGuardado="*uid://dmb8s8ddxsx3y"
-PuenteTorneo="*uid://d0irs5mu2iim0"
+GameManager="*res://scripts/Managers/game_manager.gd"
+GestorGuardado="*res://scripts/Managers/gestor_guardado.gd"
+PuenteTorneo="*res://scripts/Managers/puente_torneo.gd"
 MusicaGlobal="*uid://bha21w4jvjr1p"
 
 [display]
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/stretch/mode="canvas_items"
 
 [dotnet]
 

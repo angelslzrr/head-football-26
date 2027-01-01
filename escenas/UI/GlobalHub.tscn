@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://csv5sbo382e53"]
 
 [ext_resource type="Texture2D" uid="uid://b4lnx0iconofd" path="res://img/Fondo_Menus.png" id="1_44lj5"]
-[ext_resource type="Script" uid="uid://bul3ym44t6kr3" path="res://scripts/UI/GlobalHubController.cs" id="1_wfjxc"]
+[ext_resource type="Script" path="res://scripts/UI/global_hub_controller.gd" id="1_wfjxc"]
 
 [node name="GlobalHub" type="Control" unique_id=372778069]
 layout_mode = 3

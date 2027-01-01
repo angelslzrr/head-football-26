@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://clp3ib8rydb46"]
 
-[ext_resource type="Script" uid="uid://m8v3xf6rwty" path="res://scripts/UI/SelectionMenuController.cs" id="1_couy6"]
+[ext_resource type="Script" path="res://scripts/UI/selection_menu_controller.gd" id="1_couy6"]
 [ext_resource type="Texture2D" uid="uid://b4lnx0iconofd" path="res://img/Fondo_Menus.png" id="1_la8bv"]
 
 [node name="SelectionMenu" type="Control" unique_id=109301702]
@@ -13,9 +13,12 @@ grow_vertical = 2
 script = ExtResource("1_couy6")
 
 [node name="Fondo" type="TextureRect" parent="." unique_id=339872106]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 texture = ExtResource("1_la8bv")
 
 [node name="Layout" type="VBoxContainer" parent="." unique_id=192436379]
@@ -48,7 +51,7 @@ alignment = 1
 [node name="BtnSudamerica" type="Button" parent="Layout/ContenidoPrincipal/PanelIzquierdo" unique_id=1088388956]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
-text = "Sudamerica"
+text = "Sudamérica"
 
 [node name="BtnEuropa" type="Button" parent="Layout/ContenidoPrincipal/PanelIzquierdo" unique_id=124720303]
 custom_minimum_size = Vector2(0, 50)
@@ -63,7 +66,7 @@ text = "Norte, Centroamérica y el Caribe"
 [node name="BtnAfrica" type="Button" parent="Layout/ContenidoPrincipal/PanelIzquierdo" unique_id=54279218]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
-text = "Africa"
+text = "África"
 
 [node name="BtnAsia" type="Button" parent="Layout/ContenidoPrincipal/PanelIzquierdo" unique_id=985992575]
 custom_minimum_size = Vector2(0, 50)
@@ -73,7 +76,7 @@ text = "Asia"
 [node name="BtnOceania" type="Button" parent="Layout/ContenidoPrincipal/PanelIzquierdo" unique_id=1567661122]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
-text = "Oceania"
+text = "Oceanía"
 
 [node name="PanelCentral" type="VBoxContainer" parent="Layout/ContenidoPrincipal" unique_id=284401430]
 layout_mode = 2

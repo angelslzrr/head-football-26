@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b2bt7xe1tynnu"]
 
 [ext_resource type="Texture2D" uid="uid://b4lnx0iconofd" path="res://img/Fondo_Menus.png" id="1_bidsq"]
-[ext_resource type="Script" uid="uid://b7gykdxv3wbgm" path="res://scripts/UI/TournamentHubController.cs" id="1_k84u8"]
+[ext_resource type="Script" path="res://scripts/UI/tournament_hub_controller.gd" id="1_k84u8"]
 
 [node name="TournamentHub" type="Control" unique_id=894271078]
 layout_mode = 3

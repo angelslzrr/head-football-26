@@ -1,9 +1,9 @@
 ---
 trigger: always_on
-description: Convenciones de GDScript 4.6, contrato JSON v3 y ruta local de Godot headless para la migración de Head Football 26.
+description: Convenciones de GDScript 4.6, contrato JSON v3 y ruta local de Godot headless para Head Football 26.
 ---
 
-# Convenciones GDScript y Migración — Head Football 26
+# Convenciones GDScript — Head Football 26
 
 ## 1. Convenciones de nombres y estilo (GDScript 4.6)
 
@@ -26,7 +26,4 @@ description: Convenciones de GDScript 4.6, contrato JSON v3 y ruta local de Godo
 ## 3. Verificación headless con Godot 4.6
 
 - **Ejecutable consola:** `"C:\Users\Angel Salazar\Desktop\Godot_v4.6.3-stable_mono_win64\Godot_v4.6.3-stable_mono_win64_console.exe"`
-- **Aislamiento durante la coexistencia `.cs` + `.gd`:** ejecutar las pruebas headless (`--import` y `--script`) en un proyecto temporal/scratch aislado para:
-  - No modificar `.godot/` ni `project.godot` del repositorio antes del switch.
-  - No sobrescribir el `user://torneo_guardado.json` real del usuario.
-  - Evitar el conflicto temporal entre `[GlobalClass] TeamData` en `TeamData.cs` y `class_name TeamData` en `team_data.gd`.
+- **Protección del guardado real del usuario:** ejecutar las pruebas headless (`--script`) con scripts alojados en `scratch/` validando el round-trip JSON v3 en memoria (`to_dict()` / `JSON.stringify()` / `JSON.parse()` / `from_dict()`) sin invocar `GestorGuardado.guardar_torneo()`, o bien dentro de un proyecto scratch aislado con `config/name` distinto para nunca sobrescribir el `user://torneo_guardado.json` real.

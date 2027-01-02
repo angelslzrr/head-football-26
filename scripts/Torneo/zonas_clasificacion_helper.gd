@@ -42,7 +42,20 @@ static func _calcular_zonas_round_robin(fase: FaseTorneo, directos: Array[String
 
 
 static func _calcular_zonas_grupos(fase: FaseTorneo, directos: Array[String], repechaje: Array[String]) -> void:
-	if fase.divide_clasificados:
+	if fase.comparar_grupos_con_tabla_ajustada:
+		# Caso UEFA: 12 líderes directos + 12 segundos y 4 mejores terceros (tabla ajustada a 6 partidos).
+		var generador := GeneradorGrupos.new()
+		var resultado: Dictionary = generador.obtener_clasificados_con_tabla_ajustada(fase)
+		var lideres_uefa: Variant = resultado["directos"]
+		var playoff_uefa: Variant = resultado["playoff"]
+
+		if lideres_uefa is Array:
+			for equipo: Variant in lideres_uefa:
+				_agregar_unico(directos, str(equipo))
+		if playoff_uefa is Array:
+			for equipo: Variant in playoff_uefa:
+				_agregar_unico(repechaje, str(equipo))
+	elif fase.divide_clasificados:
 		# Caso CAF / CONCACAF R3: comparación cruzada entre grupos.
 		var generador := GeneradorGrupos.new()
 		var resultado: Dictionary = generador.obtener_clasificados_con_repechaje(fase, fase.cantidad_clasificados_extra)

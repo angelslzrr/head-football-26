@@ -5,20 +5,40 @@ extends GeneradorFormato
 
 @warning_ignore("integer_division")
 func generar_estructura(fase: FaseTorneo, equipos: Array[String]) -> void:
-	var orden: Array[String] = []
-	orden.assign(equipos)
-	if fase.sorteo_aleatorio:
-		AleatorioUtil.mezclar(orden)
-
 	var llaves: Array[LlaveEliminacion] = []
-	for i: int in range(0, orden.size() - 1, 2):
-		var llave := LlaveEliminacion.new()
-		llave.ronda = 1
-		llave.posicion = i / 2
-		llave.equipo_local = orden[i]
-		llave.equipo_visitante = orden[i + 1]
-		llave.ida_y_vuelta = fase.llaves_ida_y_vuelta
-		llaves.append(llave)
+
+	if fase.sorteo_por_bombos:
+		var mitad: int = equipos.size() / 2
+		var bombo_1: Array[String] = []
+		var bombo_2: Array[String] = []
+		bombo_1.assign(equipos.slice(0, mitad))
+		bombo_2.assign(equipos.slice(mitad, equipos.size()))
+		AleatorioUtil.mezclar(bombo_1)
+		AleatorioUtil.mezclar(bombo_2)
+
+		var total_cruces: int = mini(bombo_1.size(), bombo_2.size())
+		for i: int in range(total_cruces):
+			var llave := LlaveEliminacion.new()
+			llave.ronda = 1
+			llave.posicion = i
+			llave.equipo_local = bombo_1[i]
+			llave.equipo_visitante = bombo_2[i]
+			llave.ida_y_vuelta = fase.llaves_ida_y_vuelta
+			llaves.append(llave)
+	else:
+		var orden: Array[String] = []
+		orden.assign(equipos)
+		if fase.sorteo_aleatorio:
+			AleatorioUtil.mezclar(orden)
+
+		for i: int in range(0, orden.size() - 1, 2):
+			var llave := LlaveEliminacion.new()
+			llave.ronda = 1
+			llave.posicion = i / 2
+			llave.equipo_local = orden[i]
+			llave.equipo_visitante = orden[i + 1]
+			llave.ida_y_vuelta = fase.llaves_ida_y_vuelta
+			llaves.append(llave)
 
 	fase.llaves = llaves
 
@@ -102,7 +122,8 @@ func _generar_siguiente_ronda_si_corresponde(fase: FaseTorneo, ronda_recien_juga
 		if not l.jugado:
 			return
 
-	if llaves_ronda.size() <= 1:
+	var objetivo_finales: int = maxi(fase.cantidad_llaves_finales, 1)
+	if llaves_ronda.size() <= objetivo_finales:
 		return
 
 	var ganadores: Array[String] = []
@@ -136,7 +157,14 @@ func fase_completa(fase: FaseTorneo) -> bool:
 		if l.ronda == ronda_final:
 			llaves_final.append(l)
 
-	return llaves_final.size() == 1 and llaves_final[0].jugado
+	var objetivo_finales: int = maxi(fase.cantidad_llaves_finales, 1)
+	if llaves_final.size() != objetivo_finales:
+		return false
+
+	for l: LlaveEliminacion in llaves_final:
+		if not l.jugado:
+			return false
+	return true
 
 
 func obtener_clasificados(fase: FaseTorneo) -> Array[String]:
@@ -150,18 +178,28 @@ func obtener_clasificados(fase: FaseTorneo) -> Array[String]:
 		return ganadores
 
 	var ronda_final: int = _obtener_ronda_maxima(fase)
-	var final_llave: LlaveEliminacion = null
+	var llaves_final: Array[LlaveEliminacion] = []
 	for l: LlaveEliminacion in fase.llaves:
 		if l.ronda == ronda_final:
-			final_llave = l
-			break
+			llaves_final.append(l)
 
-	if final_llave == null:
+	if llaves_final.is_empty():
 		return []
 
-	var campeon: String = final_llave.ganador
-	var subcampeon: String = final_llave.equipo_visitante if final_llave.ganador == final_llave.equipo_local else final_llave.equipo_local
-	return [campeon, subcampeon]
+	llaves_final.sort_custom(func(a: LlaveEliminacion, b: LlaveEliminacion) -> bool:
+		return a.posicion < b.posicion
+	)
+
+	if llaves_final.size() == 1:
+		var final_llave: LlaveEliminacion = llaves_final[0]
+		var campeon: String = final_llave.ganador
+		var subcampeon: String = final_llave.equipo_visitante if final_llave.ganador == final_llave.equipo_local else final_llave.equipo_local
+		return [campeon, subcampeon]
+
+	var ganadores_finales: Array[String] = []
+	for l: LlaveEliminacion in llaves_final:
+		ganadores_finales.append(l.ganador)
+	return ganadores_finales
 
 
 func _obtener_ronda_maxima(fase: FaseTorneo) -> int:

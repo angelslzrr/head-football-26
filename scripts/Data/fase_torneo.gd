@@ -40,6 +40,18 @@ var clasifican_a_siguiente_fase: int = -1
 ## Solo aplica a fases tipo Grupos donde el reparto es interno a cada grupo (ej: Asia Ronda 3).
 var repechaje_por_grupo: int = 0
 
+## Si es > 0, fija el número exacto de grupos (ej: UEFA Fase 1 = 12 grupos: 6 de 4 y 6 de 5).
+var numero_grupos_fijo: int = 0
+
+## Si es true, compara grupos de tamaño desigual descartando resultados contra el último puesto.
+var comparar_grupos_con_tabla_ajustada: bool = false
+
+## Si es true, divide los equipos en Bombo 1 (local) y Bombo 2 (visitante) y mezcla ambos por separado.
+var sorteo_por_bombos: bool = false
+
+## Cantidad de llaves independientes que definen el fin de una fase de eliminación (ej: UEFA Play-offs = 4).
+var cantidad_llaves_finales: int = 1
+
 # --- Estado: RoundRobin ---
 var jornada_actual: int = 1
 var calendario: Array[PartidoFixture] = []
@@ -93,6 +105,10 @@ func to_dict() -> Dictionary:
 		"EquiposParticipantesIniciales": equipos_participantes_iniciales,
 		"ClasificanASiguienteFase": clasifican_a_siguiente_fase,
 		"RepechajePorGrupo": repechaje_por_grupo,
+		"NumeroGruposFijo": numero_grupos_fijo,
+		"CompararGruposConTablaAjustada": comparar_grupos_con_tabla_ajustada,
+		"SorteoPorBombos": sorteo_por_bombos,
+		"CantidadLlavesFinales": cantidad_llaves_finales,
 		"JornadaActual": jornada_actual,
 		"Calendario": calendario_arr,
 		"TablaPosiciones": tabla_arr,
@@ -121,6 +137,10 @@ static func from_dict(data: Dictionary) -> FaseTorneo:
 	var eq_ini_raw: Variant = data.get("EquiposParticipantesIniciales", 0)
 	var clasif_sig_raw: Variant = data.get("ClasificanASiguienteFase", -1)
 	var rep_grupo_raw: Variant = data.get("RepechajePorGrupo", 0)
+	var num_grupos_fijo_raw: Variant = data.get("NumeroGruposFijo", 0)
+	var comp_ajustada_raw: Variant = data.get("CompararGruposConTablaAjustada", false)
+	var sorteo_bombos_raw: Variant = data.get("SorteoPorBombos", false)
+	var cant_llaves_finales_raw: Variant = data.get("CantidadLlavesFinales", 1)
 	var jornada_raw: Variant = data.get("JornadaActual", 1)
 
 	fase.nombre = str(nombre_raw) if nombre_raw != null else ""
@@ -141,6 +161,10 @@ static func from_dict(data: Dictionary) -> FaseTorneo:
 	fase.equipos_participantes_iniciales = int(eq_ini_raw) if (eq_ini_raw is int or eq_ini_raw is float) else 0
 	fase.clasifican_a_siguiente_fase = int(clasif_sig_raw) if (clasif_sig_raw is int or clasif_sig_raw is float) else -1
 	fase.repechaje_por_grupo = int(rep_grupo_raw) if (rep_grupo_raw is int or rep_grupo_raw is float) else 0
+	fase.numero_grupos_fijo = int(num_grupos_fijo_raw) if (num_grupos_fijo_raw is int or num_grupos_fijo_raw is float) else 0
+	fase.comparar_grupos_con_tabla_ajustada = bool(comp_ajustada_raw) if comp_ajustada_raw != null else false
+	fase.sorteo_por_bombos = bool(sorteo_bombos_raw) if sorteo_bombos_raw != null else false
+	fase.cantidad_llaves_finales = int(cant_llaves_finales_raw) if (cant_llaves_finales_raw is int or cant_llaves_finales_raw is float) else 1
 	fase.jornada_actual = int(jornada_raw) if (jornada_raw is int or jornada_raw is float) else 1
 
 	var directos_raw: Variant = data.get("EquiposDirectos", [])

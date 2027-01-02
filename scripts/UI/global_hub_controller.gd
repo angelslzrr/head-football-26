@@ -4,6 +4,7 @@ extends Control
 
 const RUTA_TOURNAMENT_HUB := "res://escenas/UI/TournamentHub.tscn"
 
+var _titulo: Label
 var _panel_izquierdo: VBoxContainer
 var _dropdown_fases: OptionButton
 var _pestanas: TabContainer
@@ -17,6 +18,7 @@ var _indice_fase_visualizada: int = 0
 
 
 func _ready() -> void:
+	_titulo = get_node_or_null("Layout/Titulo") as Label
 	_panel_izquierdo = get_node_or_null("Layout/ContenidoPrincipal/PanelIzquierdo") as VBoxContainer
 	_dropdown_fases = get_node_or_null("Layout/ContenidoPrincipal/PanelDerecho/DropdownFases") as OptionButton
 	_pestanas = get_node_or_null("Layout/ContenidoPrincipal/PanelDerecho/Pestanas") as TabContainer
@@ -34,6 +36,10 @@ func _ready() -> void:
 		push_error("No hay datos del Resto del Mundo. Volviendo al Hub.")
 		_on_volver_presionado()
 		return
+
+	if _titulo != null:
+		var total_clasificados: int = _estado.obtener_todos_los_clasificados_mundial().size()
+		_titulo.text = "Resto del Mundo — %d clasificados directos al Mundial" % total_clasificados
 
 	_construir_botones_de_region()
 	_mostrar_region(_estado.resto_del_mundo[0])
@@ -58,6 +64,45 @@ func _construir_botones_de_region() -> void:
 		boton.text = region.region
 		boton.pressed.connect(_mostrar_region.bind(region))
 		_panel_izquierdo.add_child(boton)
+
+	var total_mundial: int = _estado.obtener_todos_los_clasificados_mundial().size()
+	var boton_mundial := Button.new()
+	boton_mundial.custom_minimum_size = Vector2(0.0, 50.0)
+	boton_mundial.text = "⭐ Mundial (%d)" % total_mundial
+	boton_mundial.pressed.connect(_mostrar_vista_mundial_global)
+	_panel_izquierdo.add_child(boton_mundial)
+
+
+func _mostrar_vista_mundial_global() -> void:
+	_region_visualizada = null
+	if _dropdown_fases != null:
+		_dropdown_fases.clear()
+		_dropdown_fases.add_item("⭐ Clasificados directos al Mundial")
+		_dropdown_fases.select(0)
+
+	if _pestanas != null:
+		_pestanas.tabs_visible = false
+		_pestanas.current_tab = 0
+
+	if _contenedor_posiciones == null:
+		return
+
+	for hijo: Node in _contenedor_posiciones.get_children():
+		hijo.queue_free()
+
+	var clasificados: Array[String] = _estado.obtener_todos_los_clasificados_mundial()
+	_contenedor_posiciones.add_child(UiTorneoHelper.crear_encabezado_seccion(
+		"%d selecciones clasificadas directo al Mundial 2026" % clasificados.size()
+	))
+
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 16)
+	flow.add_theme_constant_override("v_separation", 16)
+	_contenedor_posiciones.add_child(flow)
+
+	for nombre_equipo: String in clasificados:
+		var equipo: TeamData = RepositorioEquipos.buscar_equipo(nombre_equipo)
+		flow.add_child(_crear_tarjeta_clasificado(nombre_equipo, equipo))
 
 
 func _mostrar_region(region: EliminatoriaRegion) -> void:
@@ -130,8 +175,6 @@ func _mostrar_vista_clasificados() -> void:
 	for hijo: Node in _contenedor_posiciones.get_children():
 		hijo.queue_free()
 
-	var equipos_region: Array[TeamData] = RepositorioEquipos.obtener_equipos_por_region(_region_visualizada.region)
-
 	_contenedor_posiciones.add_child(UiTorneoHelper.crear_encabezado_seccion(
 		"%d selecciones clasificadas directo" % _region_visualizada.clasificados_directo_al_mundial.size()
 	))
@@ -142,15 +185,8 @@ func _mostrar_vista_clasificados() -> void:
 	_contenedor_posiciones.add_child(flow)
 
 	for nombre_equipo: String in _region_visualizada.clasificados_directo_al_mundial:
-		var equipo: TeamData = _buscar_en_lista(equipos_region, nombre_equipo)
+		var equipo: TeamData = RepositorioEquipos.buscar_equipo(nombre_equipo)
 		flow.add_child(_crear_tarjeta_clasificado(nombre_equipo, equipo))
-
-
-func _buscar_en_lista(equipos: Array[TeamData], nombre_equipo: String) -> TeamData:
-	for eq: TeamData in equipos:
-		if eq.team_name == nombre_equipo:
-			return eq
-	return null
 
 
 func _crear_tarjeta_clasificado(nombre_equipo: String, equipo: TeamData) -> Control:
@@ -188,6 +224,14 @@ func _crear_tarjeta_clasificado(nombre_equipo: String, equipo: TeamData) -> Cont
 	nombre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nombre.add_theme_color_override("font_color", UiTorneoHelper.COLOR_ENCABEZADO)
 	caja.add_child(nombre)
+
+	if RepositorioEquipos.es_anfitrion_mundial(nombre_equipo):
+		var etiqueta := Label.new()
+		etiqueta.text = "Anfitrión"
+		etiqueta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		etiqueta.add_theme_font_size_override("font_size", 12)
+		etiqueta.add_theme_color_override("font_color", Color(0.75, 0.9, 0.78, 1.0))
+		caja.add_child(etiqueta)
 
 	panel.add_child(caja)
 	return panel

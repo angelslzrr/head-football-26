@@ -209,11 +209,12 @@ func _actualizar_interfaz_fase() -> void:
 			_btn_simular_jornada.text = "Torneo Finalizado"
 		if _mensaje_partido_jugador != null:
 			_mensaje_partido_jugador.visible = true
-			_mensaje_partido_jugador.text = (
-				"El torneo terminó. Revisa el árbol para ver quién se coronó campeón."
-				if _estado.jugador_eliminado
-				else "¡El torneo ha concluido!"
-			)
+			if _estado.clasificados_directo_al_mundial.has(_estado.nombre_equipo_jugador):
+				_mensaje_partido_jugador.text = "¡Felicidades! Clasificaste directo al Mundial 2026."
+			elif _estado.jugador_eliminado:
+				_mensaje_partido_jugador.text = "El torneo terminó. Revisa el árbol para ver quiénes clasificaron."
+			else:
+				_mensaje_partido_jugador.text = "¡El torneo ha concluido!"
 		return
 
 	if _estado.jugador_clasifico_directo:
@@ -223,8 +224,8 @@ func _actualizar_interfaz_fase() -> void:
 		if _mensaje_partido_jugador != null:
 			_mensaje_partido_jugador.visible = true
 			_mensaje_partido_jugador.text = (
-				"¡Clasificaste DIRECTO al Mundial como líder de grupo!\n"
-				+ "Simula el resto para ver quién va a la repesca."
+				"¡Clasificaste DIRECTO al Mundial!\n"
+				+ "Simula el resto del torneo para definir los últimos cupos."
 			)
 		return
 
@@ -582,6 +583,7 @@ func _simular_mundo_si_corresponde() -> void:
 			nombres_resto.append(eq.team_name)
 
 		var estado_temporal := TournamentState.new()
+		estado_temporal.region = region_restante
 		GestorTorneo.iniciar_torneo(estado_temporal, fases_resto, nombres_resto)
 		GestorTorneo.simular_torneo_completo(estado_temporal, equipos_resto)
 

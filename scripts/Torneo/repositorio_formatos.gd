@@ -8,6 +8,7 @@ const TODAS_LAS_REGIONES: Array[String] = [
 	"Norte y Centroamérica",
 	"África",
 	"Asia",
+	"Europa",
 ]
 
 
@@ -138,6 +139,32 @@ static func obtener_formato_afc() -> Array[FaseTorneo]:
 	return [f1, f2, f3, f4, f5]
 
 
+static func obtener_formato_uefa() -> Array[FaseTorneo]:
+	var f1 := FaseTorneo.new()
+	f1.nombre = "Ronda 1 — Fase de Grupos"
+	f1.tipo = TipoFormato.GRUPOS
+	f1.numero_grupos_fijo = 12
+	f1.equipos_por_grupo = 4
+	f1.ida_y_vuelta = true
+	f1.clasifican_por_grupo = 1
+	f1.repechaje_por_grupo = 1
+	f1.cantidad_clasificados_extra = 4
+	f1.comparar_grupos_con_tabla_ajustada = true
+
+	var f2 := FaseTorneo.new()
+	f2.nombre = "Ronda 2 — Play-offs UEFA"
+	f2.tipo = TipoFormato.ELIMINACION
+	f2.sorteo_aleatorio = false
+	f2.sorteo_por_bombos = true
+	f2.ronda_unica = false
+	f2.llaves_ida_y_vuelta = false
+	f2.cantidad_llaves_finales = 4
+	f2.ganador_es_repechaje = false
+	f2.perdedor_es_repechaje = false
+
+	return [f1, f2]
+
+
 static func obtener_formato_por_region(region: String) -> Array[FaseTorneo]:
 	match normalizar_region(region):
 		"Sudamérica":
@@ -150,5 +177,7 @@ static func obtener_formato_por_region(region: String) -> Array[FaseTorneo]:
 			return obtener_formato_caf()
 		"Asia":
 			return obtener_formato_afc()
+		"Europa":
+			return obtener_formato_uefa()
 		_:
 			return []

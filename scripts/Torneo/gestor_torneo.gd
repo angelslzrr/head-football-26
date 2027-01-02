@@ -16,9 +16,19 @@ static func obtener_generador(tipo: int) -> GeneradorFormato:
 			return null
 
 
+static func registrar_anfitriones_si_corresponde(estado: TournamentState) -> void:
+	if estado == null:
+		return
+	if RepositorioFormatos.normalizar_region(estado.region) != "Norte y Centroamérica":
+		return
+	for anfitrion: String in RepositorioEquipos.obtener_nombres_anfitriones_mundial():
+		estado.agregar_clasificado_directo_unico(anfitrion)
+
+
 static func iniciar_torneo(estado: TournamentState, fases: Array[FaseTorneo], equipos: Array[String]) -> void:
 	estado.fases = fases
 	estado.fase_actual_indice = 0
+	registrar_anfitriones_si_corresponde(estado)
 
 	if fases.is_empty():
 		return
@@ -109,7 +119,26 @@ static func avanzar_fase_si_corresponde(estado: TournamentState) -> bool:
 
 	var clasificados: Array[String] = []
 
-	if fase_actual.divide_clasificados and fase_actual.tipo == TipoFormato.GRUPOS:
+	if fase_actual.comparar_grupos_con_tabla_ajustada and fase_actual.tipo == TipoFormato.GRUPOS:
+		# Caso UEFA: tabla ajustada a 6 partidos (descartando 5.º puesto) para segundos y terceros.
+		var generador_grupos := generador_actual as GeneradorGrupos
+		var resultado: Dictionary = generador_grupos.obtener_clasificados_con_tabla_ajustada(fase_actual)
+		var directos_raw: Variant = resultado["directos"]
+		var playoff_raw: Variant = resultado["playoff"]
+
+		var directos: Array[String] = []
+		if directos_raw is Array:
+			for eq: Variant in directos_raw:
+				var nombre_eq: String = str(eq)
+				directos.append(nombre_eq)
+				estado.agregar_clasificado_directo_unico(nombre_eq)
+
+		if playoff_raw is Array:
+			for eq: Variant in playoff_raw:
+				clasificados.append(str(eq))
+
+		print("🌍 %d equipos clasificaron DIRECTO al Mundial: %s" % [directos.size(), ", ".join(directos)])
+	elif fase_actual.divide_clasificados and fase_actual.tipo == TipoFormato.GRUPOS:
 		# Caso CAF y CONCACAF Ronda 3
 		var generador_grupos := generador_actual as GeneradorGrupos
 		var resultado: Dictionary = generador_grupos.obtener_clasificados_con_repechaje(
@@ -122,8 +151,9 @@ static func avanzar_fase_si_corresponde(estado: TournamentState) -> bool:
 		var directos: Array[String] = []
 		if directos_raw is Array:
 			for eq: Variant in directos_raw:
-				directos.append(str(eq))
-		estado.clasificados_directo_al_mundial.append_array(directos)
+				var nombre_eq: String = str(eq)
+				directos.append(nombre_eq)
+				estado.agregar_clasificado_directo_unico(nombre_eq)
 
 		if segundos_raw is Array:
 			for eq: Variant in segundos_raw:
@@ -147,8 +177,9 @@ static func avanzar_fase_si_corresponde(estado: TournamentState) -> bool:
 		var directos: Array[String] = []
 		if directos_raw is Array:
 			for eq: Variant in directos_raw:
-				directos.append(str(eq))
-		estado.clasificados_directo_al_mundial.append_array(directos)
+				var nombre_eq: String = str(eq)
+				directos.append(nombre_eq)
+				estado.agregar_clasificado_directo_unico(nombre_eq)
 
 		if repechaje_raw is Array:
 			for eq: Variant in repechaje_raw:
@@ -166,19 +197,24 @@ static func avanzar_fase_si_corresponde(estado: TournamentState) -> bool:
 	var siguiente_indice: int = estado.fase_actual_indice + 1
 
 	if siguiente_indice >= estado.fases.size():
-		if not fase_actual.divide_clasificados and fase_actual.repechaje_por_grupo == 0:
+		if not fase_actual.comparar_grupos_con_tabla_ajustada and not fase_actual.divide_clasificados and fase_actual.repechaje_por_grupo == 0:
 			if fase_actual.tipo == TipoFormato.ROUND_ROBIN or fase_actual.tipo == TipoFormato.GRUPOS:
 				var zonas: Dictionary = ZonasClasificacionHelper.obtener_zonas(fase_actual)
 				var directos_zonas: Variant = zonas["directos"]
 				if directos_zonas is Array:
 					for eq: Variant in directos_zonas:
-						estado.clasificados_directo_al_mundial.append(str(eq))
+						estado.agregar_clasificado_directo_unico(str(eq))
 			elif fase_actual.tipo == TipoFormato.ELIMINACION:
 				if not fase_actual.ganador_es_repechaje and clasificados.size() > 0:
-					estado.clasificados_directo_al_mundial.append(clasificados[0])
+					var cantidad_directos: int = mini(maxi(fase_actual.cantidad_llaves_finales, 1), clasificados.size())
+					for i: int in range(cantidad_directos):
+						estado.agregar_clasificado_directo_unico(clasificados[i])
 
 		if fase_actual.tipo == TipoFormato.ELIMINACION and clasificados.size() > 0:
-			print("🏆 Torneo finalizado. Campeón: %s" % clasificados[0])
+			if fase_actual.cantidad_llaves_finales > 1:
+				print("🏆 Torneo finalizado. Clasificados de Play-offs: %s" % ", ".join(clasificados))
+			else:
+				print("🏆 Torneo finalizado. Campeón: %s" % clasificados[0])
 		else:
 			var listado: String = ", ".join(clasificados) if clasificados.size() > 0 else "(sin clasificados)"
 			print("🏁 Torneo finalizado. Clasificados: %s" % listado)
@@ -187,7 +223,7 @@ static func avanzar_fase_si_corresponde(estado: TournamentState) -> bool:
 	var fase_siguiente: FaseTorneo = estado.fases[siguiente_indice]
 
 	if fase_actual.tipo == TipoFormato.GRUPOS and fase_siguiente.tipo == TipoFormato.ELIMINACION:
-		if not fase_siguiente.sorteo_aleatorio:
+		if not fase_siguiente.sorteo_aleatorio and not fase_siguiente.sorteo_por_bombos:
 			clasificados = _reordenar_cruce_cruzado(clasificados)
 
 	var entrada: Array[String] = []

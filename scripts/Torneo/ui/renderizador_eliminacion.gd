@@ -23,6 +23,10 @@ func dibujar_posiciones(
 	if fase.llaves.is_empty():
 		return
 
+	if fase.cantidad_llaves_finales > 1:
+		_dibujar_llaves_paralelas(contenedor_posiciones, fase, nombre_equipo_jugador)
+		return
+
 	var filas := HBoxContainer.new()
 	filas.add_theme_constant_override("separation", 40)
 	contenedor_posiciones.add_child(filas)
@@ -63,11 +67,88 @@ func dibujar_posiciones(
 			espaciador.custom_minimum_size = Vector2(0.0, separacion / 2.0)
 			columna.add_child(espaciador)
 
-		var es_ronda_final: bool = ronda == ronda_maxima
+		var es_ronda_final: bool = fase.ronda_unica or (ronda == ronda_maxima and llaves_ronda.size() <= 1)
 		for llave: LlaveEliminacion in llaves_ronda:
 			columna.add_child(_crear_caja_llave(llave, ancho_usado, nombre_equipo_jugador, fase, es_ronda_final))
 
 		filas.add_child(columna)
+
+
+func _dibujar_llaves_paralelas(
+	contenedor_posiciones: Control,
+	fase: FaseTorneo,
+	nombre_equipo_jugador: String
+) -> void:
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 28)
+	flow.add_theme_constant_override("v_separation", 24)
+	contenedor_posiciones.add_child(flow)
+
+	for k: int in range(fase.cantidad_llaves_finales):
+		var seccion := VBoxContainer.new()
+		seccion.add_theme_constant_override("separation", 10)
+		seccion.add_child(UiTorneoHelper.crear_encabezado_seccion(
+			"Llave %s — Cupo al Mundial" % String.chr(65 + k)
+		))
+
+		var filas := HBoxContainer.new()
+		filas.add_theme_constant_override("separation", 30)
+
+		var semis: Array[LlaveEliminacion] = []
+		var final_llave: LlaveEliminacion = null
+		for l: LlaveEliminacion in fase.llaves:
+			if l.ronda == 1 and (l.posicion == k * 2 or l.posicion == k * 2 + 1):
+				semis.append(l)
+			elif l.ronda == 2 and l.posicion == k:
+				final_llave = l
+
+		semis.sort_custom(func(a: LlaveEliminacion, b: LlaveEliminacion) -> bool:
+			return a.posicion < b.posicion
+		)
+
+		var es_ida_y_vuelta: bool = fase.llaves_ida_y_vuelta
+		var ancho_usado: int = ANCHO_CAJA_IDA_Y_VUELTA if es_ida_y_vuelta else ANCHO_CAJA
+
+		var col_semis := VBoxContainer.new()
+		col_semis.custom_minimum_size = Vector2(float(ancho_usado), 0.0)
+		col_semis.add_theme_constant_override("separation", SEPARACION_BASE)
+		var titulo_semis := Label.new()
+		titulo_semis.text = "Semifinales"
+		titulo_semis.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		titulo_semis.add_theme_color_override("font_color", UiTorneoHelper.COLOR_ENCABEZADO)
+		titulo_semis.add_theme_font_size_override("font_size", 15)
+		col_semis.add_child(titulo_semis)
+
+		for semi: LlaveEliminacion in semis:
+			col_semis.add_child(_crear_caja_llave(semi, ancho_usado, nombre_equipo_jugador, fase, false))
+
+		var col_final := VBoxContainer.new()
+		col_final.custom_minimum_size = Vector2(float(ancho_usado), 0.0)
+		col_final.add_theme_constant_override("separation", SEPARACION_BASE)
+		var titulo_final := Label.new()
+		titulo_final.text = "Final"
+		titulo_final.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		titulo_final.add_theme_color_override("font_color", UiTorneoHelper.COLOR_ENCABEZADO)
+		titulo_final.add_theme_font_size_override("font_size", 15)
+		col_final.add_child(titulo_final)
+
+		var espaciador := Control.new()
+		espaciador.custom_minimum_size = Vector2(0.0, float(ALTO_CAJA) / 2.0)
+		col_final.add_child(espaciador)
+
+		if final_llave == null:
+			var placeholder := LlaveEliminacion.new()
+			placeholder.ronda = 2
+			placeholder.posicion = k
+			placeholder.ida_y_vuelta = es_ida_y_vuelta
+			col_final.add_child(_crear_caja_llave(placeholder, ancho_usado, nombre_equipo_jugador, fase, true))
+		else:
+			col_final.add_child(_crear_caja_llave(final_llave, ancho_usado, nombre_equipo_jugador, fase, true))
+
+		filas.add_child(col_semis)
+		filas.add_child(col_final)
+		seccion.add_child(filas)
+		flow.add_child(seccion)
 
 
 func _nombre_de_ronda(ronda: int, ronda_maxima: int) -> String:

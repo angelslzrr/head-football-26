@@ -27,6 +27,37 @@ var fase_actual: FaseTorneo:
 		return null
 
 
+func agregar_clasificado_directo_unico(nombre_equipo: String) -> void:
+	if nombre_equipo.is_empty():
+		return
+	if not clasificados_directo_al_mundial.has(nombre_equipo):
+		clasificados_directo_al_mundial.append(nombre_equipo)
+
+
+## Consolida sin duplicados los 3 anfitriones al inicio seguidos por los
+## clasificados directos de la región del jugador y del resto del mundo.
+## Excluido de to_dict().
+func obtener_todos_los_clasificados_mundial() -> Array[String]:
+	var todos: Array[String] = []
+
+	for anfitrion: String in RepositorioEquipos.obtener_nombres_anfitriones_mundial():
+		if not anfitrion.is_empty() and not todos.has(anfitrion):
+			todos.append(anfitrion)
+
+	for eq: String in clasificados_directo_al_mundial:
+		if not eq.is_empty() and not todos.has(eq):
+			todos.append(eq)
+
+	for elim: EliminatoriaRegion in resto_del_mundo:
+		if elim == null:
+			continue
+		for eq: String in elim.clasificados_directo_al_mundial:
+			if not eq.is_empty() and not todos.has(eq):
+				todos.append(eq)
+
+	return todos
+
+
 func to_dict() -> Dictionary:
 	var fases_arr: Array = []
 	for fase: FaseTorneo in fases:

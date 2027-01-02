@@ -4,6 +4,10 @@ extends RefCounted
 
 const RUTA_RANKING := "res://data/ranking_fifa.txt"
 const POSICION_DESCONOCIDA := 2147483647
+const _ALIASES: Dictionary = {
+	"estados unidos": "eeuu",
+	"irlanda": "republica de irlanda",
+}
 
 static var _ranking: Dictionary = {}
 static var _cargado: bool = false
@@ -47,6 +51,8 @@ static func obtener_posicion(nombre_equipo: String) -> int:
 	_cargar_si_hace_falta()
 
 	var clave: String = _normalizar(nombre_equipo)
+	if _ALIASES.has(clave):
+		clave = str(_ALIASES[clave])
 	if _ranking.has(clave):
 		var posicion: Variant = _ranking[clave]
 		return int(posicion)

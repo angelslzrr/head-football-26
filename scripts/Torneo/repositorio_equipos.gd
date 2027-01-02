@@ -1,16 +1,18 @@
 class_name RepositorioEquipos
 extends RefCounted
-## Repositorio cacheado de las 153 selecciones activas en eliminatorias.
+## Repositorio cacheado de las 210 selecciones activas (207 en eliminatorias + 3 anfitriones).
 ## Evita reconstruir instancias TeamData y recargar texturas en cada consulta.
 
 static var _cache_por_region: Dictionary = {}
 static var _cache_por_nombre: Dictionary = {}
+static var _cache_anfitriones: Array[TeamData] = []
 static var _cache_completo: bool = false
 
 
 static func limpiar_cache() -> void:
 	_cache_por_region.clear()
 	_cache_por_nombre.clear()
+	_cache_anfitriones.clear()
 	_cache_completo = false
 
 
@@ -32,6 +34,8 @@ static func obtener_equipos_por_region(region: String) -> Array[TeamData]:
 			equipos = _construir_equipos("África", "caf", _definiciones_caf())
 		"Asia":
 			equipos = _construir_equipos("Asia", "afc", _definiciones_afc())
+		"Europa":
+			equipos = _construir_equipos("Europa", "uefa", _definiciones_uefa())
 		_:
 			return []
 
@@ -62,6 +66,41 @@ static func obtener_equipos_afc() -> Array[TeamData]:
 	return obtener_equipos_por_region("Asia")
 
 
+static func obtener_equipos_uefa() -> Array[TeamData]:
+	return obtener_equipos_por_region("Europa")
+
+
+static func obtener_anfitriones_mundial() -> Array[TeamData]:
+	if not _cache_anfitriones.is_empty():
+		return _cache_anfitriones
+
+	_cache_anfitriones = _construir_equipos(
+		"Norte y Centroamérica",
+		"concacaf",
+		_definiciones_anfitriones_concacaf()
+	)
+	for eq: TeamData in _cache_anfitriones:
+		_cache_por_nombre[eq.team_name] = eq
+
+	return _cache_anfitriones
+
+
+static func obtener_nombres_anfitriones_mundial() -> Array[String]:
+	return ["Canadá", "Estados Unidos", "México"]
+
+
+static func es_anfitrion_mundial(nombre_equipo: String) -> bool:
+	return obtener_nombres_anfitriones_mundial().has(nombre_equipo)
+
+
+static func obtener_todos_los_equipos_activos() -> Array[TeamData]:
+	var todos: Array[TeamData] = []
+	for region: String in RepositorioFormatos.TODAS_LAS_REGIONES:
+		todos.append_array(obtener_equipos_por_region(region))
+	todos.append_array(obtener_anfitriones_mundial())
+	return todos
+
+
 static func buscar_equipo(nombre_equipo: String) -> TeamData:
 	if _cache_por_nombre.has(nombre_equipo):
 		var encontrado: Variant = _cache_por_nombre[nombre_equipo]
@@ -70,6 +109,7 @@ static func buscar_equipo(nombre_equipo: String) -> TeamData:
 	if not _cache_completo:
 		for region: String in RepositorioFormatos.TODAS_LAS_REGIONES:
 			obtener_equipos_por_region(region)
+		obtener_anfitriones_mundial()
 		_cache_completo = true
 
 	if _cache_por_nombre.has(nombre_equipo):
@@ -323,4 +363,71 @@ static func _definiciones_afc() -> Array[Dictionary]:
 		_def("Pakistán", "PAK", "cabezon_generico.png", "camiseta_Pakistan.png", "bandera_Pakistan.png"),
 		_def("Timor Oriental", "TLS", "cabezon_generico.png", "camiseta_TimorOriental.png", "bandera_TimorOriental.png"),
 		_def("Guam", "GUM", "cabezon_generico.png", "camiseta_Guam.png", "bandera_Guam.png"),
+	]
+
+
+static func _definiciones_anfitriones_concacaf() -> Array[Dictionary]:
+	return [
+		_def("Canadá", "CAN", "cabezon_Davies_Can.png", "camiseta_Canada.png", "bandera_Canada.png"),
+		_def("Estados Unidos", "USA", "cabezon_Pulisic_Usa.png", "camiseta_EstadosUnidos.png", "bandera_EstadosUnidos.png"),
+		_def("México", "MEX", "cabezon_Jimenez_Mex.png", "camiseta_Mexico.png", "bandera_Mexico.png"),
+	]
+
+
+static func _definiciones_uefa() -> Array[Dictionary]:
+	return [
+		_def("España", "ESP", "cabezon_generico.png", "camiseta_Espana.png", "bandera_Espana.png"),
+		_def("Francia", "FRA", "cabezon_generico.png", "camiseta_Francia.png", "bandera_Francia.png"),
+		_def("Inglaterra", "ENG", "cabezon_generico.png", "camiseta_Inglaterra.png", "bandera_Inglaterra.png"),
+		_def("Portugal", "POR", "cabezon_generico.png", "camiseta_Portugal.png", "bandera_Portugal.png"),
+		_def("Países Bajos", "NED", "cabezon_generico.png", "camiseta_PaisesBajos.png", "bandera_PaisesBajos.png"),
+		_def("Bélgica", "BEL", "cabezon_generico.png", "camiseta_Belgica.png", "bandera_Belgica.png"),
+		_def("Alemania", "GER", "cabezon_generico.png", "camiseta_Alemania.png", "bandera_Alemania.png"),
+		_def("Croacia", "CRO", "cabezon_generico.png", "camiseta_Croacia.png", "bandera_Croacia.png"),
+		_def("Italia", "ITA", "cabezon_generico.png", "camiseta_Italia.png", "bandera_Italia.png"),
+		_def("Suiza", "SUI", "cabezon_generico.png", "camiseta_Suiza.png", "bandera_Suiza.png"),
+		_def("Dinamarca", "DEN", "cabezon_generico.png", "camiseta_Dinamarca.png", "bandera_Dinamarca.png"),
+		_def("Turquía", "TUR", "cabezon_generico.png", "camiseta_Turquia.png", "bandera_Turquia.png"),
+		_def("Austria", "AUT", "cabezon_generico.png", "camiseta_Austria.png", "bandera_Austria.png"),
+		_def("Noruega", "NOR", "cabezon_generico.png", "camiseta_Noruega.png", "bandera_Noruega.png"),
+		_def("Ucrania", "UKR", "cabezon_generico.png", "camiseta_Ucrania.png", "bandera_Ucrania.png"),
+		_def("Polonia", "POL", "cabezon_generico.png", "camiseta_Polonia.png", "bandera_Polonia.png"),
+		_def("Gales", "WAL", "cabezon_generico.png", "camiseta_Gales.png", "bandera_Gales.png"),
+		_def("Suecia", "SWE", "cabezon_generico.png", "camiseta_Suecia.png", "bandera_Suecia.png"),
+		_def("Hungría", "HUN", "cabezon_generico.png", "camiseta_Hungria.png", "bandera_Hungria.png"),
+		_def("República Checa", "CZE", "cabezon_generico.png", "camiseta_RepublicaCheca.png", "bandera_RepublicaCheca.png"),
+		_def("Escocia", "SCO", "cabezon_generico.png", "camiseta_Escocia.png", "bandera_Escocia.png"),
+		_def("Serbia", "SRB", "cabezon_generico.png", "camiseta_Serbia.png", "bandera_Serbia.png"),
+		_def("Eslovaquia", "SVK", "cabezon_generico.png", "camiseta_Eslovaquia.png", "bandera_Eslovaquia.png"),
+		_def("Grecia", "GRE", "cabezon_generico.png", "camiseta_Grecia.png", "bandera_Grecia.png"),
+		_def("Rumania", "ROU", "cabezon_generico.png", "camiseta_Rumania.png", "bandera_Rumania.png"),
+		_def("Irlanda", "IRL", "cabezon_generico.png", "camiseta_Irlanda.png", "bandera_Irlanda.png"),
+		_def("Eslovenia", "SVN", "cabezon_generico.png", "camiseta_Eslovenia.png", "bandera_Eslovenia.png"),
+		_def("Bosnia y Herzegovina", "BIH", "cabezon_generico.png", "camiseta_BosniaYHerzegovina.png", "bandera_BosniaYHerzegovina.png"),
+		_def("Albania", "ALB", "cabezon_generico.png", "camiseta_Albania.png", "bandera_Albania.png"),
+		_def("Macedonia del Norte", "MKD", "cabezon_generico.png", "camiseta_MacedoniaDelNorte.png", "bandera_MacedoniaDelNorte.png"),
+		_def("Irlanda del Norte", "NIR", "cabezon_generico.png", "camiseta_IrlandaDelNorte.png", "bandera_IrlandaDelNorte.png"),
+		_def("Georgia", "GEO", "cabezon_generico.png", "camiseta_Georgia.png", "bandera_Georgia.png"),
+		_def("Islandia", "ISL", "cabezon_generico.png", "camiseta_Islandia.png", "bandera_Islandia.png"),
+		_def("Finlandia", "FIN", "cabezon_generico.png", "camiseta_Finlandia.png", "bandera_Finlandia.png"),
+		_def("Israel", "ISR", "cabezon_generico.png", "camiseta_Israel.png", "bandera_Israel.png"),
+		_def("Kosovo", "KOS", "cabezon_generico.png", "camiseta_Kosovo.png", "bandera_Kosovo.png"),
+		_def("Montenegro", "MNE", "cabezon_generico.png", "camiseta_Montenegro.png", "bandera_Montenegro.png"),
+		_def("Bulgaria", "BUL", "cabezon_generico.png", "camiseta_Bulgaria.png", "bandera_Bulgaria.png"),
+		_def("Bielorrusia", "BLR", "cabezon_generico.png", "camiseta_Bielorrusia.png", "bandera_Bielorrusia.png"),
+		_def("Luxemburgo", "LUX", "cabezon_generico.png", "camiseta_Luxemburgo.png", "bandera_Luxemburgo.png"),
+		_def("Armenia", "ARM", "cabezon_generico.png", "camiseta_Armenia.png", "bandera_Armenia.png"),
+		_def("Kazajistán", "KAZ", "cabezon_generico.png", "camiseta_Kazajistan.png", "bandera_Kazajistan.png"),
+		_def("Islas Feroe", "FRO", "cabezon_generico.png", "camiseta_IslasFeroe.png", "bandera_IslasFeroe.png"),
+		_def("Chipre", "CYP", "cabezon_generico.png", "camiseta_Chipre.png", "bandera_Chipre.png"),
+		_def("Azerbaiyán", "AZE", "cabezon_generico.png", "camiseta_Azerbaiyan.png", "bandera_Azerbaiyan.png"),
+		_def("Estonia", "EST", "cabezon_generico.png", "camiseta_Estonia.png", "bandera_Estonia.png"),
+		_def("Letonia", "LVA", "cabezon_generico.png", "camiseta_Letonia.png", "bandera_Letonia.png"),
+		_def("Lituania", "LTU", "cabezon_generico.png", "camiseta_Lituania.png", "bandera_Lituania.png"),
+		_def("Moldavia", "MDA", "cabezon_generico.png", "camiseta_Moldavia.png", "bandera_Moldavia.png"),
+		_def("Malta", "MLT", "cabezon_generico.png", "camiseta_Malta.png", "bandera_Malta.png"),
+		_def("Andorra", "AND", "cabezon_generico.png", "camiseta_Andorra.png", "bandera_Andorra.png"),
+		_def("Gibraltar", "GIB", "cabezon_generico.png", "camiseta_Gibraltar.png", "bandera_Gibraltar.png"),
+		_def("Liechtenstein", "LIE", "cabezon_generico.png", "camiseta_Liechtenstein.png", "bandera_Liechtenstein.png"),
+		_def("San Marino", "SMR", "cabezon_generico.png", "camiseta_SanMarino.png", "bandera_SanMarino.png"),
 	]
